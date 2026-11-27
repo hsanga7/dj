@@ -81,6 +81,16 @@
   .date-tag.ended { color: #6b6866; border-color: #2a2828; }
   .date-row.is-ended { opacity: 0.55; }
   .dates-empty { font-size: 14px; color: var(--ink-soft); font-style: italic; padding: 20px 0; }
+  .next-card { border: 1px solid var(--magenta); border-radius: 12px; padding: 22px; margin-bottom: 18px; background: linear-gradient(135deg, rgba(255,42,157,0.18), rgba(76,224,232,0.12)); box-shadow: 0 0 30px rgba(255,42,157,0.25); }
+  .next-card + .date-row { border-top: none; }
+  .next-kicker { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--cyan); }
+  .next-date { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; margin: 10px 0; }
+  .next-meta { font-size: 14px; color: var(--ink-soft); margin-bottom: 14px; }
+  .next-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-pill { min-height: 46px; display: inline-flex; align-items: center; padding: 0 22px; border-radius: 999px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; }
+  .btn-pill.fill { background: linear-gradient(90deg, var(--magenta), var(--cyan)); color: #0A0A0A; border: none; }
+  .btn-pill.line { background: none; border: 1px solid var(--ink); color: var(--ink); }
+  .more-btn { display: block; width: 100%; min-height: 48px; margin-top: 14px; border-radius: 999px; background: none; border: 1px solid var(--magenta); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; cursor: pointer; }
 
   .gallery-slideshow { position: relative; flex: 1; min-height: 260px; border-radius: 8px; overflow: hidden; background: var(--bg-2); margin-top: 8px; }
   .gallery-slideshow img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 1.1s ease; filter: saturate(0.85) contrast(1.05); }
@@ -190,14 +200,20 @@
 
     dates: {
       kicker: "UPCOMING DATES",
+      nextLabel: "NEXT UP",
+      ticketsLabel: "Tickets",
+      soldOutLabel: "Sold out",
+      calendarLabel: "+ Add to calendar",
+      moreLabel: "Show more",
+      fewerLabel: "Show fewer",
+      visibleCount: 2,
       emptyMessage: "New dates dropping soon — check back or follow on Instagram.",
       list: [
-      //  { date: "11/21", venue: "Kaldi's Rooftop", city: "Silver Spring, MD", tag: "Tickets", link: "https://posh.vip/e/one-night-in-kenya-friendsgiving-edition-2026" },
-        { date: "11/21", venue: "Kaldi's Rooftop", city: "Silver Spring, MD", tag: "Ended" },
-        { date: "10/31", venue: "Ivela Lounge", city: "Silver Spring, MD", tag: "Ended"},
-        { date: "10/10", venue: "BeGees", city: "Baltimore, MD", tag: "Ended" },
-        { date: "10/02", venue: "Private Event", city: "Washington, DC", tag: "Ended" },
-        { date: "09/04", venue: "Ivela Lounge", city: "Silver Spring, MD", tag: "Ended" },
+        { start: "2026-11-21T21:00", hours: 4, venue: "Kaldi's Rooftop", city: "Silver Spring, MD", soldOut: false },
+        { start: "2026-10-31T21:00", hours: 4, venue: "Ivela Lounge", city: "Silver Spring, MD", link: "", soldOut: false },
+        { start: "2026-10-10T21:00", hours: 4, venue: "BeGees", city: "Baltimore, MD", link: "", soldOut: false },
+        { start: "2026-10-02T21:00", hours: 4, venue: "Private Event", city: "Washington, DC", link: "", soldOut: false },
+        { start: "2026-09-04T21:00", hours: 4, venue: "Ivela Lounge", city: "Silver Spring, MD", link: "", soldOut: false }
       ]
     },
 
@@ -411,24 +427,40 @@ document.addEventListener('click', () => { navLinks.classList.remove('open'); me
 
   $('dates-kicker').textContent = CONTENT.dates.kicker;
   const dl = $('dates-list');
-  if (CONTENT.dates.list.length === 0) {
-    dl.innerHTML = `<p class="dates-empty">${CONTENT.dates.emptyMessage}</p>`;
-  } else {
-    dl.innerHTML = CONTENT.dates.list.map(d => {
-      const t = (d.tag || '').toLowerCase();
-      const cls = t.includes('sold') ? 'soldout' : t.includes('ended') ? 'ended' : '';
-      const tag = d.link
-        ? `<a class="date-tag ${cls}" href="${d.link}" target="_blank" rel="noopener">${d.tag}</a>`
-        : `<div class="date-tag ${cls}">${d.tag}</div>`;
-      return `
-      <div class="date-row${cls === 'ended' ? ' is-ended' : ''}">
-        <div class="date-num">${d.date}</div>
-        <div><div class="date-venue">${d.venue}</div><div class="date-city">${d.city}</div></div>
-        ${tag}
+  const L = CONTENT.dates;
+  const up = L.list.filter(d => new Date(d.start) > new Date()).sort((a, b) => new Date(a.start) - new Date(b.start));
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = t => `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}T${pad(t.getHours())}${pad(t.getMinutes())}00`;
+  const icsHref = d => {
+    const s = new Date(d.start), e = new Date(s.getTime() + (d.hours || 4) * 36e5);
+    const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:${stamp(s)}\nDTEND:${stamp(e)}\nSUMMARY:DJ Astro @ ${d.venue}\nLOCATION:${d.venue}, ${d.city}\nEND:VEVENT\nEND:VCALENDAR`;
+    return 'data:text/calendar;charset=utf8,' + encodeURIComponent(ics);
+  };
+  const fmt = (d, o) => new Date(d.start).toLocaleDateString('en-US', o);
+  const tm = d => new Date(d.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  let showAll = false;
+  const renderDates = () => {
+    if (!up.length) { dl.innerHTML = `<p class="dates-empty">${L.emptyMessage}</p>`; return; }
+    const [n, ...rest] = up;
+    const shown = showAll ? rest : rest.slice(0, L.visibleCount);
+    const tag = d => d.soldOut ? `<div class="date-tag soldout">${L.soldOutLabel}</div>` : d.link ? `<a class="date-tag" href="${d.link}" target="_blank" rel="noopener">${L.ticketsLabel}</a>` : '';
+    const nextBtn = n.soldOut ? `<span class="btn-pill line">${L.soldOutLabel}</span>` : n.link ? `<a class="btn-pill fill" href="${n.link}" target="_blank" rel="noopener">${L.ticketsLabel}</a>` : '';
+    dl.innerHTML = `
+      <div class="next-card">
+        <div class="next-kicker">${L.nextLabel}</div>
+        <div class="next-date">${fmt(n, { month: 'short', day: 'numeric' }).toUpperCase()}</div>
+        <div class="next-meta">${n.venue}, ${n.city} · ${tm(n)}</div>
+        <div class="next-actions">${nextBtn}<a class="btn-pill line" href="${icsHref(n)}" download="dj-astro.ics">${L.calendarLabel}</a></div>
       </div>
-    `;
-    }).join('');
-  }
+      ${shown.map(d => `<div class="date-row"><div class="date-num">${fmt(d, { month: 'short', day: 'numeric' }).toUpperCase()}</div><div><div class="date-venue">${d.venue}</div><div class="date-city">${d.city} · ${tm(d)}</div></div>${tag(d)}</div>`).join('')}
+      ${rest.length > L.visibleCount ? `<button class="more-btn" id="more-btn">${showAll ? L.fewerLabel : L.moreLabel + ' · ' + (rest.length - L.visibleCount)}</button>` : ''}`;
+    const mb = $('more-btn');
+    if (mb) mb.onclick = () => { showAll = !showAll; renderDates(); };
+  };
+  renderDates();
+
+  const nx = up.find(d => d.link && !d.soldOut);
+  if (nx) { const nt = $('nav-tickets'); nt.href = nx.link; nt.target = '_blank'; nt.rel = 'noopener'; }
 
   $('gallery-kicker').textContent = CONTENT.galleryTeaser.kicker;
   $('gallery-cta').textContent = CONTENT.galleryTeaser.viewGalleryLabel;
