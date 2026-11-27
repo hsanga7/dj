@@ -27,7 +27,14 @@
   .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: var(--magenta); margin-bottom: 14px; }
   h1 { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 44px); }
 
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-bottom: 72px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 24px; }
+  .chip { min-height: 44px; padding: 0 20px; border-radius: 999px; background: none; border: 1px solid #3a3838; color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; cursor: pointer; }
+  .chip:hover { border-color: var(--cyan); }
+  .chip.active { background: var(--magenta); border-color: var(--magenta); color: #0A0A0A; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-bottom: 28px; }
+  .more-wrap { display: flex; justify-content: center; padding-bottom: 72px; }
+  .more-btn { min-height: 48px; padding: 0 32px; border-radius: 999px; background: none; border: 1px solid var(--magenta); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; cursor: pointer; }
+  .more-btn:hover { background: rgba(255,42,157,0.12); }
   .tile { position: relative; aspect-ratio: 4/5; border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--bg-2); }
   .tile img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.9) contrast(1.05); transition: transform 0.3s ease; }
   .tile:hover img { transform: scale(1.05); }
@@ -37,13 +44,17 @@
   .tile.empty .plus { font-size: 26px; color: #3a3838; font-family: 'IBM Plex Mono', monospace; }
   .tile.empty span.label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #55524f; text-align: center; padding: 0 12px; }
 
-  .lightbox { position: fixed; inset: 0; background: rgba(5,5,5,0.94); z-index: 100; display: none; align-items: center; justify-content: center; padding: 40px; }
+  .lightbox { position: fixed; inset: 0; background: rgba(5,5,5,0.96); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 72px 24px 16px; }
   .lightbox.open { display: flex; }
-  .lightbox img { max-width: 90vw; max-height: 82vh; object-fit: contain; border-radius: 6px; }
+  #lightbox-img { max-width: 90vw; max-height: 60vh; object-fit: contain; border-radius: 6px; }
   .lightbox-close { position: absolute; top: 24px; right: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--ink-soft); background: none; border: 1px solid #2a2828; border-radius: 20px; padding: 8px 16px; cursor: pointer; }
   .lightbox-close:hover { color: var(--ink); border-color: var(--cyan); }
-  .lightbox-cap { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); }
-  .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: 1px solid #2a2828; border-radius: 50%; width: 44px; height: 44px; color: var(--ink-soft); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .lightbox-cap { text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); }
+  .strip { display: flex; gap: 12px; width: 100%; max-width: 1080px; overflow-x: auto; padding: 14px 8px 10px; scrollbar-width: thin; }
+  .thumb { flex: none; width: 76px; height: 76px; padding: 0; border: none; border-radius: 6px; overflow: hidden; cursor: pointer; background: var(--bg-2); opacity: 0.5; transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.active { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 2px var(--magenta), 0 0 20px rgba(255,42,157,0.45); }
+  .lightbox-nav { position: absolute; top: 40%; transform: translateY(-50%); background: none; border: 1px solid #2a2828; border-radius: 50%; width: 44px; height: 44px; color: var(--ink-soft); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .lightbox-nav:hover { color: var(--ink); border-color: var(--cyan); }
 
   @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } }
@@ -58,11 +69,10 @@
   TO ADD A PHOTO AFTER DEPLOYMENT:
   1. Drop your image file into the /assets folder (next to astro-hero.jpg).
   2. Add one line to the photos list below:
-     { src: "../assets/yourfile.jpg", caption: "Optional caption" }
+     { src: "../assets/yourfile.jpg", caption: "Optional caption", album: "Dancefloor" }
   3. Save and re-upload — no other code needs to change.
 
-  Empty tiles are just placeholders so you can see the grid fill out.
-  Lower emptySlots as you add real photos, or set it to 0 to remove them.
+  Albums are made from the album names you use. Reuse a name to add to it, or type a new one.
   ============================================================
 -->
 <script>
@@ -72,43 +82,45 @@
     nav: { home: "Home", dates: "Dates", reviews: "Reviews", contact: "Contact" },
     kicker: "GALLERY",
     heading: "From the booth",
-    emptySlots: 0,
+    allLabel: "All",
+    moreLabel: "Show more",
+    pageSize: 12,
     photos: [
-      { src: "../assets/active-dancefloor.jpg", caption: "Active dancefloor" },
-      { src: "../assets/at-work.jpg", caption: "At work" },
-      { src: "../assets/dancefloor-ii.jpg", caption: "Dancefloor II" },
-      { src: "../assets/dancefloor-shenanigans.jpg", caption: "Dancefloor shenanigans" },
-      { src: "../assets/dancefloor.jpg", caption: "Dancefloor" },
-      { src: "../assets/get-it.jpg", caption: "Get it" },
-      { src: "../assets/get-low.jpg", caption: "Get low" },
-      { src: "../assets/Focusss.jpeg", caption: "Focusss" },
-      { src: "../assets/getting-active.jpg", caption: "Getting active" },
-      { src: "../assets/guest-appreciation.jpg", caption: "Guest appreciation" },
-      { src: "../assets/happy-hosts.jpg", caption: "Happy hosts" },
-      { src: "../assets/in-the-zone-two.jpg", caption: "In the zone II" },
-      { src: "../assets/in-the-zone.jpg", caption: "In the zone" },
-      { src: "../assets/making. noise.jpeg", caption: "Making noise" },
-      { src: "../assets/lets-go.jpg", caption: "Let's go" },
-      { src: "../assets/locked-in.jpg", caption: "Locked in" },
-      { src: "../assets/party-vibes.jpg", caption: "Party vibes" },
-      { src: "../assets/sing-along.jpg", caption: "Sing along" },
-      { src: "../assets/smiles-all-around.jpg", caption: "Smiles all around" },
-      { src: "../assets/very-happy-hosts.jpg", caption: "Very happy hosts" },
-      { src: "../assets/vibes.jpg", caption: "Vibes" },
-      { src: "../assets/Fun times.jpeg", caption: "Fun times" },
-      { src: "../assets/audience3.JPG", caption: "Audience Alternative" },
-      { src: "../assets/Aura.jpeg", caption: "Aura" },
-      { src: "../assets/wedding.JPG", caption: "Wedding" },
-      { src: "../assets/tag.JPG", caption: "Who?" },
-      { src: "../assets/vibezz.JPG", caption: "Vibezz" },
-      { src: "../assets/dancefloor vibes.jpeg", caption: "Dancefloor vibes" },
-      { src: "../assets/Dance circles.jpeg", caption: "Dance circles" },
-      { src: "../assets/audience-POV.JPG", caption: "Audience POV" },
-      { src: "../assets/audience2.JPG", caption: "Audience Alternative" },
-      { src: "../assets/audience.JPG", caption: "Audience" },
-      { src: "../assets/better-POV.JPG", caption: "Alt POV" },
-      { src: "../assets/POV.JPG", caption: "POV" },
-      { src: "../assets/Tshwere-ke-bolwetse.jpeg", caption: "Tshwere ke bolwetse" },
+      { src: "../assets/active-dancefloor.jpg", caption: "Active dancefloor", album: "Dancefloor" },
+      { src: "../assets/at-work.jpg", caption: "At work", album: "Booth" },
+      { src: "../assets/dancefloor-ii.jpg", caption: "Dancefloor II", album: "Dancefloor" },
+      { src: "../assets/dancefloor-shenanigans.jpg", caption: "Dancefloor shenanigans", album: "Dancefloor" },
+      { src: "../assets/dancefloor.jpg", caption: "Dancefloor", album: "Dancefloor" },
+      { src: "../assets/get-it.jpg", caption: "Get it", album: "Dancefloor" },
+      { src: "../assets/get-low.jpg", caption: "Get low", album: "Dancefloor" },
+      { src: "../assets/Focusss.jpeg", caption: "Focusss", album: "Booth" },
+      { src: "../assets/getting-active.jpg", caption: "Getting active", album: "Dancefloor" },
+      { src: "../assets/guest-appreciation.jpg", caption: "Guest appreciation", album: "Crowd" },
+      { src: "../assets/happy-hosts.jpg", caption: "Happy hosts", album: "Crowd" },
+      { src: "../assets/in-the-zone-two.jpg", caption: "In the zone II", album: "Booth" },
+      { src: "../assets/in-the-zone.jpg", caption: "In the zone", album: "Booth" },
+      { src: "../assets/making. noise.jpeg", caption: "Making noise", album: "Dancefloor" },
+      { src: "../assets/lets-go.jpg", caption: "Let's go", album: "Dancefloor" },
+      { src: "../assets/locked-in.jpg", caption: "Locked in", album: "Booth" },
+      { src: "../assets/party-vibes.jpg", caption: "Party vibes", album: "Dancefloor" },
+      { src: "../assets/sing-along.jpg", caption: "Sing along", album: "Dancefloor" },
+      { src: "../assets/smiles-all-around.jpg", caption: "Smiles all around", album: "Crowd" },
+      { src: "../assets/very-happy-hosts.jpg", caption: "Very happy hosts", album: "Crowd" },
+      { src: "../assets/vibes.jpg", caption: "Vibes", album: "Dancefloor" },
+      { src: "../assets/Fun times.jpeg", caption: "Fun times", album: "Dancefloor" },
+      { src: "../assets/audience3.JPG", caption: "Audience Alternative", album: "Crowd" },
+      { src: "../assets/Aura.jpeg", caption: "Aura", album: "Booth" },
+      { src: "../assets/wedding.JPG", caption: "Wedding", album: "Crowd" },
+      { src: "../assets/tag.JPG", caption: "Who?", album: "Booth" },
+      { src: "../assets/vibezz.JPG", caption: "Vibezz", album: "Dancefloor" },
+      { src: "../assets/dancefloor vibes.jpeg", caption: "Dancefloor vibes", album: "Dancefloor" },
+      { src: "../assets/Dance circles.jpeg", caption: "Dance circles", album: "Dancefloor" },
+      { src: "../assets/audience-POV.JPG", caption: "Audience POV", album: "Crowd" },
+      { src: "../assets/audience2.JPG", caption: "Audience Alternative", album: "Crowd" },
+      { src: "../assets/audience.JPG", caption: "Audience", album: "Crowd" },
+      { src: "../assets/better-POV.JPG", caption: "Alt POV", album: "Booth" },
+      { src: "../assets/POV.JPG", caption: "POV", album: "Booth" },
+      { src: "../assets/Tshwere-ke-bolwetse.jpeg", caption: "Tshwere ke bolwetse", album: "Dancefloor" },
 
     ],
   };
@@ -126,7 +138,9 @@
     <div class="kicker" id="kicker"></div>
     <h1 id="heading"></h1>
   </div>
+  <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
+  <div class="more-wrap" id="more-wrap"></div>
 </div>
 
 <div class="lightbox" id="lightbox">
@@ -135,6 +149,7 @@
   <button class="lightbox-nav" id="lightbox-next" style="right: 24px;">›</button>
   <img id="lightbox-img" src="" alt="">
   <div class="lightbox-cap" id="lightbox-cap"></div>
+  <div class="strip" id="lightbox-strip"></div>
 </div>
 
 <script>
@@ -155,40 +170,70 @@
   const lightbox = $('lightbox');
   const lightboxImg = $('lightbox-img');
   const lightboxCap = $('lightbox-cap');
+  const strip = $('lightbox-strip');
 
+  let album = CONTENT.allLabel;
+  let limit = CONTENT.pageSize;
   let currentIndex = 0;
+  const albumNames = [...new Set(CONTENT.photos.map(p => p.album))];
+  const listFor = () => album === CONTENT.allLabel ? CONTENT.photos : CONTENT.photos.filter(p => p.album === album);
+  const total = () => listFor().length;
+
   function showLightbox(i) {
+    const list = listFor();
+    const wasOpen = lightbox.classList.contains('open');
     currentIndex = i;
-    const p = CONTENT.photos[i];
-    lightboxImg.src = p.src;
-    lightboxCap.textContent = p.caption || '';
+    lightboxImg.src = list[i].src;
+    lightboxCap.textContent = list[i].caption || '';
     lightbox.classList.add('open');
+    if (!wasOpen) {
+      strip.innerHTML = list.map((p, idx) => `<button class="thumb" data-i="${idx}" aria-label="Show ${p.caption || 'photo'}"><img src="${p.src}" alt="" loading="lazy"></button>`).join('');
+      strip.querySelectorAll('.thumb').forEach(b => b.addEventListener('click', () => showLightbox(Number(b.dataset.i))));
+    }
+    [...strip.children].forEach((b, idx) => b.classList.toggle('active', idx === i));
+    if (strip.children[i]) strip.children[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: wasOpen ? 'smooth' : 'auto' });
   }
 
-  CONTENT.photos.forEach((p, i) => {
-    const tile = document.createElement('div');
-    tile.className = 'tile';
-    tile.innerHTML = `<img src="${p.src}" alt="${p.caption || ''}" loading="lazy">${p.caption ? `<div class="cap">${p.caption}</div>` : ''}`;
-    tile.addEventListener('click', () => showLightbox(i));
-    grid.appendChild(tile);
-  });
-
-  for (let i = 0; i < CONTENT.emptySlots; i++) {
-    const tile = document.createElement('div');
-    tile.className = 'tile empty';
-    tile.innerHTML = `<div class="plus">+</div><span class="label">add a photo</span>`;
-    grid.appendChild(tile);
+  function renderGrid() {
+    const list = listFor();
+    grid.innerHTML = '';
+    list.slice(0, limit).forEach((p, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.innerHTML = `<img src="${p.src}" alt="${p.caption || ''}" loading="lazy">${p.caption ? `<div class="cap">${p.caption}</div>` : ''}`;
+      tile.addEventListener('click', () => showLightbox(i));
+      grid.appendChild(tile);
+    });
+    const left = list.length - limit;
+    $('more-wrap').innerHTML = left > 0 ? `<button class="more-btn" id="more-btn">${CONTENT.moreLabel} · ${left}</button>` : '';
+    const mb = $('more-btn');
+    if (mb) mb.onclick = () => { limit += CONTENT.pageSize; renderGrid(); };
   }
 
-  $('lightbox-close').addEventListener('click', () => lightbox.classList.remove('open'));
-  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
-  $('lightbox-prev').addEventListener('click', () => showLightbox((currentIndex - 1 + CONTENT.photos.length) % CONTENT.photos.length));
-  $('lightbox-next').addEventListener('click', () => showLightbox((currentIndex + 1) % CONTENT.photos.length));
+  function renderChips() {
+    const names = [CONTENT.allLabel, ...albumNames];
+    $('chips').innerHTML = names.map(a => `<button class="chip${a === album ? ' active' : ''}" data-a="${a}" aria-pressed="${a === album}">${a} · ${a === CONTENT.allLabel ? CONTENT.photos.length : CONTENT.photos.filter(p => p.album === a).length}</button>`).join('');
+    $('chips').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      album = b.dataset.a;
+      limit = CONTENT.pageSize;
+      renderChips();
+      renderGrid();
+    }));
+  }
+
+  renderChips();
+  renderGrid();
+
+  const closeLightbox = () => lightbox.classList.remove('open');
+  $('lightbox-close').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  $('lightbox-prev').addEventListener('click', () => showLightbox((currentIndex - 1 + total()) % total()));
+  $('lightbox-next').addEventListener('click', () => showLightbox((currentIndex + 1) % total()));
   document.addEventListener('keydown', (e) => {
     if (!lightbox.classList.contains('open')) return;
-    if (e.key === 'Escape') lightbox.classList.remove('open');
-    if (e.key === 'ArrowLeft') showLightbox((currentIndex - 1 + CONTENT.photos.length) % CONTENT.photos.length);
-    if (e.key === 'ArrowRight') showLightbox((currentIndex + 1) % CONTENT.photos.length);
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showLightbox((currentIndex - 1 + total()) % total());
+    if (e.key === 'ArrowRight') showLightbox((currentIndex + 1) % total());
   });
 </script>
 
