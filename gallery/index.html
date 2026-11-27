@@ -5,57 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="page-title">Gallery — DJ Astro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../theme.js"></script>
 <style>
   :root {
-    --bg: #0A0A0A; --bg-2: #050505; --ink: #F2F0EC; --ink-soft: #A8A4A0;
-    --line: #1E1C1C; --magenta: #FF2A9D; --cyan: #4CE0E8;
+    --bg: #0A0A0A; --bg-2: #050505; --ink: #F2F0EC; --ink-soft: #A8A4A0; --ink-body: rgba(242,240,236,0.88);
+    --line: #1E1C1C; --line-strong: #3A3838; --muted: rgba(242,240,236,0.4);
+    --accent: #FF2A9D; --accent-2: #4CE0E8; --on-accent: #0A0A0A;
+    --hero-top: #14061F; --hero-top-0: rgba(20,6,31,0); --bar-bg: var(--bar-bg); --overlay-bg: rgba(10,10,10,0.96);
+    --a-wash: rgba(255,42,157,0.15); --a2-wash: var(--a2-wash); --a-line: var(--a-line); --a2-line: rgba(76,224,232,0.35);
+    --glow-text: 0 0 40px rgba(255,42,157,0.32); --glow-box: none; --glow-card: none;
+    --grid-line: rgba(255,42,157,0.22); --grid-display: block;
+    --photo-tint: linear-gradient(160deg, rgba(255,42,157,0.4), rgba(76,224,232,0.22));
+    --font-display: 'Unbounded', sans-serif; --fw-head: 800; --fw-sub: 700; --caps: none;
+    --r-btn: 4px; --r-pill: 20px; --r-card: 8px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  h1, h2, .brand, .next-date { text-transform: var(--caps); }
   body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
   .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
   a { color: inherit; }
 
-  .topbar { position: sticky; top: 0; z-index: 50; background: rgba(10,10,10,0.85); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-  .topbar-inner { max-width: 1080px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
-  .nav-links { display: flex; gap: 24px; }
-  .nav-links a { text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.04em; color: var(--ink-soft); }
-  .nav-links a:hover { color: var(--ink); }
+  .topbar { position: sticky; top: 0; z-index: 50; background: var(--bar-bg); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .topbar-inner { position: relative; max-width: 1080px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-family: var(--font-display); font-weight: var(--fw-sub); font-size: 22px; letter-spacing: 0.02em; text-decoration: none; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-tickets { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; padding: 8px 14px; border-radius: var(--r-btn); text-decoration: none; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: var(--on-accent); }
+  .menu-btn { background: none; border: 1px solid var(--line); border-radius: 4px; width: 36px; height: 34px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; cursor: pointer; }
+  .menu-btn span { width: 16px; height: 2px; background: var(--ink); display: block; }
+  .menu-btn:hover { border-color: var(--accent-2); }
+  .nav-links { display: none; position: absolute; top: 100%; right: 24px; flex-direction: column; min-width: 180px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  .nav-links.open { display: flex; }
+  .nav-links a { text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.04em; color: var(--ink-soft); padding: 10px 12px; border-radius: 4px; }
+  .nav-links a:hover { color: var(--ink); background: var(--line); }
 
   .header { padding: 56px 0 36px; }
-  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: var(--magenta); margin-bottom: 14px; }
-  h1 { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 44px); }
+  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 14px; }
+  h1 { font-family: var(--font-display); font-weight: var(--fw-head); font-size: clamp(30px, 5vw, 44px); }
 
   .chips { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 24px; }
-  .chip { min-height: 44px; padding: 0 20px; border-radius: 999px; background: none; border: 1px solid #3a3838; color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; cursor: pointer; }
-  .chip:hover { border-color: var(--cyan); }
-  .chip.active { background: var(--magenta); border-color: var(--magenta); color: #0A0A0A; }
+  .chip { min-height: 44px; padding: 0 20px; border-radius: var(--r-pill); background: none; border: 1px solid var(--line-strong); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; cursor: pointer; }
+  .chip:hover { border-color: var(--accent-2); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-bottom: 28px; }
   .more-wrap { display: flex; justify-content: center; padding-bottom: 72px; }
-  .more-btn { min-height: 48px; padding: 0 32px; border-radius: 999px; background: none; border: 1px solid var(--magenta); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; cursor: pointer; }
-  .more-btn:hover { background: rgba(255,42,157,0.12); }
-  .tile { position: relative; aspect-ratio: 4/5; border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--bg-2); }
+  .more-btn { min-height: 48px; padding: 0 32px; border-radius: var(--r-pill); background: none; border: 1px solid var(--accent); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.06em; cursor: pointer; }
+  .more-btn:hover { background: var(--a-wash); }
+  .tile { position: relative; aspect-ratio: 4/5; border-radius: var(--r-card); overflow: hidden; cursor: pointer; background: var(--bg-2); }
   .tile img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.9) contrast(1.05); transition: transform 0.3s ease; }
   .tile:hover img { transform: scale(1.05); }
   .tile .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; background: linear-gradient(0deg, rgba(0,0,0,0.75), transparent); font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-soft); }
 
-  .tile.empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; border: 1px dashed #2a2828; cursor: default; }
-  .tile.empty .plus { font-size: 26px; color: #3a3838; font-family: 'IBM Plex Mono', monospace; }
-  .tile.empty span.label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #55524f; text-align: center; padding: 0 12px; }
 
-  .lightbox { position: fixed; inset: 0; background: rgba(5,5,5,0.96); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 72px 24px 16px; }
+  .lightbox { position: fixed; inset: 0; background: var(--overlay-bg); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 72px 24px 16px; }
   .lightbox.open { display: flex; }
   #lightbox-img { max-width: 90vw; max-height: 60vh; object-fit: contain; border-radius: 6px; }
-  .lightbox-close { position: absolute; top: 24px; right: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--ink-soft); background: none; border: 1px solid #2a2828; border-radius: 20px; padding: 8px 16px; cursor: pointer; }
-  .lightbox-close:hover { color: var(--ink); border-color: var(--cyan); }
+  .lightbox-close { position: absolute; top: 24px; right: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--ink-soft); background: none; border: 1px solid var(--line-strong); border-radius: 20px; padding: 8px 16px; cursor: pointer; }
+  .lightbox-close:hover { color: var(--ink); border-color: var(--accent-2); }
   .lightbox-cap { text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); }
   .strip { display: flex; gap: 12px; width: 100%; max-width: 1080px; overflow-x: auto; padding: 14px 8px 10px; scrollbar-width: thin; }
   .thumb { flex: none; width: 76px; height: 76px; padding: 0; border: none; border-radius: 6px; overflow: hidden; cursor: pointer; background: var(--bg-2); opacity: 0.5; transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .thumb.active { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 2px var(--magenta), 0 0 20px rgba(255,42,157,0.45); }
-  .lightbox-nav { position: absolute; top: 40%; transform: translateY(-50%); background: none; border: 1px solid #2a2828; border-radius: 50%; width: 44px; height: 44px; color: var(--ink-soft); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .lightbox-nav:hover { color: var(--ink); border-color: var(--cyan); }
+  .thumb.active { opacity: 1; transform: scale(1.12); box-shadow: 0 0 0 2px var(--accent), 0 0 20px var(--a-line); }
+  .lightbox-nav { position: absolute; top: 40%; transform: translateY(-50%); background: none; border: 1px solid var(--line-strong); border-radius: 50%; width: 44px; height: 44px; color: var(--ink-soft); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .lightbox-nav:hover { color: var(--ink); border-color: var(--accent-2); }
 
   @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 </style>
@@ -79,7 +91,7 @@
   const CONTENT = {
     pageTitle: "Gallery",
     brand: "DJ ASTRO",
-    nav: { home: "Home", dates: "Dates", reviews: "Reviews", contact: "Contact" },
+    nav: { tickets: { label: "Tickets", href: "../index.html#overview" }, home: "Home", reviews: "Reviews", contact: "Contact" },
     kicker: "GALLERY",
     heading: "From the booth",
     allLabel: "All",
@@ -128,8 +140,12 @@
 
 <div class="topbar">
   <div class="topbar-inner">
-    <div class="brand" id="brand"></div>
-    <nav class="nav-links" id="nav-links"></nav>
+    <a class="brand" href="../index.html" id="brand"></a>
+    <div class="nav-right">
+      <a class="nav-tickets" id="nav-tickets"></a>
+      <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" id="nav-links"></nav>
+    </div>
   </div>
 </div>
 
@@ -157,12 +173,17 @@
 
   document.title = CONTENT.pageTitle;
   $('brand').textContent = CONTENT.brand;
+  const tk = CONTENT.nav.tickets;
+  $('nav-tickets').textContent = tk.label;
+  $('nav-tickets').href = tk.href;
   $('nav-links').innerHTML = `
     <a href="../index.html">${CONTENT.nav.home}</a>
-    <a href="../index.html#dates">${CONTENT.nav.dates}</a>
     <a href="../reviews/index.html">${CONTENT.nav.reviews}</a>
     <a href="../index.html#contact">${CONTENT.nav.contact}</a>
   `;
+  const menuBtn = $('menu-btn'), navLinks = $('nav-links');
+  menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menuBtn.setAttribute('aria-expanded', navLinks.classList.toggle('open')); });
+  document.addEventListener('click', () => { navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); });
   $('kicker').textContent = CONTENT.kicker;
   $('heading').textContent = CONTENT.heading;
 

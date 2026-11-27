@@ -5,39 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="page-title">Reviews — DJ Astro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../theme.js"></script>
 <style>
   :root {
-    --bg: #0A0A0A; --bg-2: #050505; --ink: #F2F0EC; --ink-soft: #A8A4A0;
-    --line: #1E1C1C; --magenta: #FF2A9D; --cyan: #4CE0E8;
+    --bg: #0A0A0A; --bg-2: #050505; --ink: #F2F0EC; --ink-soft: #A8A4A0; --ink-body: rgba(242,240,236,0.88);
+    --line: #1E1C1C; --line-strong: #3A3838; --muted: rgba(242,240,236,0.4);
+    --accent: #FF2A9D; --accent-2: #4CE0E8; --on-accent: #0A0A0A;
+    --hero-top: #14061F; --hero-top-0: rgba(20,6,31,0); --bar-bg: var(--bar-bg); --overlay-bg: rgba(10,10,10,0.96);
+    --a-wash: rgba(255,42,157,0.15); --a2-wash: var(--a2-wash); --a-line: var(--a-line); --a2-line: rgba(76,224,232,0.35);
+    --glow-text: 0 0 40px rgba(255,42,157,0.32); --glow-box: none; --glow-card: none;
+    --grid-line: rgba(255,42,157,0.22); --grid-display: block;
+    --photo-tint: linear-gradient(160deg, rgba(255,42,157,0.4), rgba(76,224,232,0.22));
+    --font-display: 'Unbounded', sans-serif; --fw-head: 800; --fw-sub: 700; --caps: none;
+    --r-btn: 4px; --r-pill: 20px; --r-card: 8px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  h1, h2, .brand, .next-date { text-transform: var(--caps); }
   body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
   .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
   a { color: inherit; }
 
-  .topbar { position: sticky; top: 0; z-index: 50; background: rgba(10,10,10,0.85); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-  .topbar-inner { max-width: 900px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
-  .nav-links { display: flex; gap: 24px; }
-  .nav-links a { text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.04em; color: var(--ink-soft); }
-  .nav-links a:hover { color: var(--ink); }
+  .topbar { position: sticky; top: 0; z-index: 50; background: var(--bar-bg); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .topbar-inner { position: relative; max-width: 900px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-family: var(--font-display); font-weight: var(--fw-sub); font-size: 22px; letter-spacing: 0.02em; text-decoration: none; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-tickets { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; padding: 8px 14px; border-radius: var(--r-btn); text-decoration: none; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: var(--on-accent); }
+  .menu-btn { background: none; border: 1px solid var(--line); border-radius: 4px; width: 36px; height: 34px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; cursor: pointer; }
+  .menu-btn span { width: 16px; height: 2px; background: var(--ink); display: block; }
+  .menu-btn:hover { border-color: var(--accent-2); }
+  .nav-links { display: none; position: absolute; top: 100%; right: 24px; flex-direction: column; min-width: 180px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  .nav-links.open { display: flex; }
+  .nav-links a { text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.04em; color: var(--ink-soft); padding: 10px 12px; border-radius: 4px; }
+  .nav-links a:hover { color: var(--ink); background: var(--line); }
 
   .header { padding: 56px 0 40px; }
-  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: var(--magenta); margin-bottom: 14px; }
-  h1 { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 44px); margin-bottom: 10px; }
+  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 14px; }
+  h1 { font-family: var(--font-display); font-weight: var(--fw-head); font-size: clamp(30px, 5vw, 44px); margin-bottom: 10px; }
   .header-sub { color: var(--ink-soft); font-size: 15px; max-width: 480px; }
 
   .review-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 80px; }
   .review-card {
-    background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 26px;
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-card); padding: 26px;
   }
   .review-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-  .review-quote { font-size: 16px; color: #e5e2de; line-height: 1.65; max-width: 640px; }
-  .review-quote::before { content: '“'; color: var(--cyan); }
-  .review-quote::after { content: '”'; color: var(--cyan); }
+  .review-quote { font-size: 16px; color: var(--ink-body); line-height: 1.65; max-width: 640px; }
+  .review-quote::before { content: '“'; color: var(--accent-2); }
+  .review-quote::after { content: '”'; color: var(--accent-2); }
   .review-meta { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
-  .review-name { font-family: 'Unbounded', sans-serif; font-size: 13.5px; font-weight: 500; }
+  .review-name { font-family: var(--font-display); font-size: 13.5px; font-weight: 500; }
   .review-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-soft); }
   .review-role { font-size: 12.5px; color: var(--ink-soft); }
 
@@ -61,7 +76,7 @@
   const CONTENT = {
     pageTitle: "DJ Astro | Reviews",
     brand: "DJ ASTRO",
-    nav: { home: "Home", gallery: "Gallery", contact: "Contact" },
+    nav: { tickets: { label: "Tickets", href: "../index.html#overview" }, home: "Home", gallery: "Gallery", contact: "Contact" },
     kicker: "REVIEWS",
     heading: "What people say after the last song plays",
     subheading: "A few words from hosts, venues, and dancefloors DJ Astro has played for.",
@@ -80,8 +95,12 @@
 
 <div class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="../index.html" id="brand" style="text-decoration:none;"></a>
-    <nav class="nav-links" id="nav-links"></nav>
+    <a class="brand" href="../index.html" id="brand"></a>
+    <div class="nav-right">
+      <a class="nav-tickets" id="nav-tickets"></a>
+      <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" id="nav-links"></nav>
+    </div>
   </div>
 </div>
 
@@ -99,11 +118,17 @@
 
   document.title = CONTENT.pageTitle;
   $('brand').textContent = CONTENT.brand;
+  const tk = CONTENT.nav.tickets;
+  $('nav-tickets').textContent = tk.label;
+  $('nav-tickets').href = tk.href;
   $('nav-links').innerHTML = `
     <a href="../index.html">${CONTENT.nav.home}</a>
     <a href="../gallery/index.html">${CONTENT.nav.gallery}</a>
     <a href="../index.html#contact">${CONTENT.nav.contact}</a>
   `;
+  const menuBtn = $('menu-btn'), navLinks = $('nav-links');
+  menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menuBtn.setAttribute('aria-expanded', navLinks.classList.toggle('open')); });
+  document.addEventListener('click', () => { navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); });
   $('kicker').textContent = CONTENT.kicker;
   $('heading').textContent = CONTENT.heading;
   $('subheading').textContent = CONTENT.subheading;
