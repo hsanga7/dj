@@ -1,5 +1,5 @@
 /* neon, sunset, gold, noir, carnival, halloween.*/
-const ACTIVE_THEME = "halloween";
+const ACTIVE_THEME = "sunset";
 
 const THEMES = {
   neon: {
